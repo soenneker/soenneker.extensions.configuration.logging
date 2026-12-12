@@ -32,7 +32,8 @@ public static class ConfigurationLoggingExtension
 
     private static LogEventLevel ParseLevel(string key, string configured)
     {
-        if (Enum.TryParse(configured, true, out LogEventLevel level) && Enum.IsDefined(level))
+        // Enum.TryParse combines comma-separated names even for non-flags enums.
+        if (!configured.Contains(',') && Enum.TryParse(configured, true, out LogEventLevel level) && Enum.IsDefined(level))
             return level;
 
         throw new InvalidOperationException($"Configuration key '{key}' is not a supported Serilog log level.");

@@ -10,6 +10,16 @@ namespace Soenneker.Extensions.Configuration.Logging.Tests;
 public sealed class ConfigurationLoggingExtensionTests
 {
     [Test]
+    public void Combined_names_do_not_silently_select_an_unrelated_level()
+    {
+        IConfiguration configuration = new ConfigurationBuilder()
+            .AddInMemoryCollection(new Dictionary<string, string?> { ["Log:Levels:Default"] = "Debug, Information" })
+            .Build();
+
+        Assert.Throws<InvalidOperationException>(() => configuration.GetLogEventLevel());
+    }
+
+    [Test]
     public async ValueTask Missing_configuration_defaults_to_information(CancellationToken cancellationToken)
     {
         IConfiguration configuration = new ConfigurationBuilder().Build();
