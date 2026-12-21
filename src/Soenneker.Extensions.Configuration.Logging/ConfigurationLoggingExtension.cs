@@ -35,6 +35,8 @@ public static class ConfigurationLoggingExtension
         // Distinct name lengths let us check at most three labels before the numeric fallback.
         switch (configured.Length)
         {
+            case 1 when configured[0] is >= '0' and <= '5':
+                return (LogEventLevel)(configured[0] - '0');
             case 5:
                 if (configured.Equals(nameof(LogEventLevel.Debug), StringComparison.OrdinalIgnoreCase)) return LogEventLevel.Debug;
                 if (configured.Equals(nameof(LogEventLevel.Error), StringComparison.OrdinalIgnoreCase)) return LogEventLevel.Error;

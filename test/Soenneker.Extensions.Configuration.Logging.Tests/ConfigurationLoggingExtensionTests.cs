@@ -50,4 +50,19 @@ public sealed class ConfigurationLoggingExtensionTests
 
         Assert.Throws<InvalidOperationException>(() => configuration.GetLogEventLevel());
     }
+
+    [Test]
+    public void Single_digit_levels_follow_serilog_values()
+    {
+        IConfiguration config = new ConfigurationBuilder().AddInMemoryCollection().Build();
+        for (int i = 0; i <= 5; i++)
+        {
+            config["Log:Levels:Default"] = i.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            if (config.GetLogEventLevel() != (LogEventLevel)i)
+                throw new InvalidOperationException("Incorrect log level.");
+        }
+
+        config["Log:Levels:Default"] = "6";
+        Assert.Throws<InvalidOperationException>(() => config.GetLogEventLevel());
+    }
 }
