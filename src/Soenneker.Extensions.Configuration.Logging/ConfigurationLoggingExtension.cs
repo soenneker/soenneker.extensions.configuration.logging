@@ -32,6 +32,23 @@ public static class ConfigurationLoggingExtension
 
     private static LogEventLevel ParseLevel(string key, string configured)
     {
+        // Distinct name lengths let us check at most three labels before the numeric fallback.
+        switch (configured.Length)
+        {
+            case 5:
+                if (configured.Equals(nameof(LogEventLevel.Debug), StringComparison.OrdinalIgnoreCase)) return LogEventLevel.Debug;
+                if (configured.Equals(nameof(LogEventLevel.Error), StringComparison.OrdinalIgnoreCase)) return LogEventLevel.Error;
+                if (configured.Equals(nameof(LogEventLevel.Fatal), StringComparison.OrdinalIgnoreCase)) return LogEventLevel.Fatal;
+                break;
+            case 7:
+                if (configured.Equals(nameof(LogEventLevel.Verbose), StringComparison.OrdinalIgnoreCase)) return LogEventLevel.Verbose;
+                if (configured.Equals(nameof(LogEventLevel.Warning), StringComparison.OrdinalIgnoreCase)) return LogEventLevel.Warning;
+                break;
+            case 11:
+                if (configured.Equals(nameof(LogEventLevel.Information), StringComparison.OrdinalIgnoreCase)) return LogEventLevel.Information;
+                break;
+        }
+
         // Enum.TryParse combines comma-separated names even for non-flags enums.
         if (!configured.Contains(',') && Enum.TryParse(configured, true, out LogEventLevel level) && Enum.IsDefined(level))
             return level;
